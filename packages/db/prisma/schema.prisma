@@ -1,0 +1,212 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Comptes ────────────────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  /// Toujours stocké en minuscules.
+  email        String   @unique
+  /// Hash argon2id. Null si le compte n'utilise que le magic link.
+  passwordHash String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  settings   Settings?
+  sessions   Session[]
+  magicLinks MagicLinkToken[]
+  clients    Client[]
+  invoices   Invoice[]
+  steps      ReminderStep[]
+  imports    CsvImport[]
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  /// SHA-256 du jeton placé dans le cookie : une fuite de la base ne permet pas d'usurper une session.
+  tokenHash  String   @unique
+  userId     String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model MagicLinkToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Coordonnées de l'émetteur reprises dans chaque email, et texte des mentions légales.
+model Settings {
+  userId              String   @id
+  senderName          String
+  senderEmail         String
+  senderAddress       String
+  senderPhone         String?
+  senderSiret         String?
+  paymentInstructions String?
+  legalNoticeText     String
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Factures ───────────────────────────────────────────────────────────────
+
+model Client {
+  id                      String    @id @default(cuid())
+  userId                  String
+  name                    String
+  /// Identifiant du client pour un utilisateur, toujours en minuscules.
+  email                   String
+  /// Renseigné quand la première relance de ce client a été validée manuellement.
+  firstReminderApprovedAt DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoices                Invoice[]
+
+  @@unique([userId, email])
+}
+
+enum StopReason {
+  MANUAL
+  RECIPIENT
+  BOUNCED
+  COMPLAINED
+}
+
+model Invoice {
+  id          String      @id @default(cuid())
+  userId      String
+  clientId    String
+  number      String
+  amountCents Int
+  issueDate   DateTime    @db.Date
+  dueDate     DateTime    @db.Date
+  paidAt      DateTime?
+  stoppedAt   DateTime?
+  stopReason  StopReason?
+  stopNote    String?
+  /// Jeton aléatoire du lien « arrêter les relances » envoyé au client.
+  stopToken   String      @unique
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client      Client      @relation(fields: [clientId], references: [id], onDelete: NoAction)
+  reminders   Reminder[]
+
+  @@unique([userId, number])
+  @@index([userId, dueDate])
+  @@index([clientId])
+}
+
+model CsvImport {
+  id           String   @id @default(cuid())
+  userId       String
+  filename     String
+  createdCount Int
+  updatedCount Int
+  errorCount   Int
+  errors       Json
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// ─── Relances ───────────────────────────────────────────────────────────────
+
+/// Un palier de la séquence (J+1, J+7, J+15…) et son modèle d'email.
+model ReminderStep {
+  id         String     @id @default(cuid())
+  userId     String
+  rank       Int
+  offsetDays Int
+  subject    String
+  body       String
+  active     Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reminders  Reminder[]
+
+  @@unique([userId, rank])
+}
+
+enum ReminderStatus {
+  PENDING_APPROVAL
+  SCHEDULED
+  SENDING
+  SENT
+  DELIVERED
+  BOUNCED
+  COMPLAINED
+  FAILED
+  SKIPPED
+  CANCELLED
+}
+
+model Reminder {
+  id                String         @id @default(cuid())
+  invoiceId         String
+  stepId            String
+  /// Copie du rang du palier : c'est lui qui porte la garantie « une relance par palier ».
+  stepRank          Int
+  status            ReminderStatus
+  requiresApproval  Boolean        @default(false)
+  approvedAt        DateTime?
+  scheduledFor      DateTime
+  toEmail           String
+  /// Objet et corps modifiés lors de la validation manuelle (sinon : modèle du palier).
+  subjectOverride   String?
+  bodyOverride      String?
+  /// Contenu réellement envoyé, figé au moment de l'envoi (journal).
+  sentSubject       String?
+  sentText          String?
+  sentAt            DateTime?
+  providerMessageId String?        @unique
+  attempts          Int            @default(0)
+  lastError         String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  invoice           Invoice        @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  step              ReminderStep   @relation(fields: [stepId], references: [id], onDelete: NoAction)
+  events            EmailEvent[]
+
+  // Règle métier : jamais deux relances pour la même facture et le même palier.
+  @@unique([invoiceId, stepRank])
+  @@index([status, scheduledFor])
+}
+
+/// Événements de délivrance reçus par webhook (délivré, rejeté, plainte…).
+model EmailEvent {
+  id                String    @id @default(cuid())
+  /// Identifiant de livraison du webhook : un même événement reçu deux fois n'est traité qu'une fois.
+  webhookId         String    @unique
+  reminderId        String?
+  providerMessageId String
+  type              String
+  occurredAt        DateTime
+  payload           Json
+  createdAt         DateTime  @default(now())
+  reminder          Reminder? @relation(fields: [reminderId], references: [id], onDelete: SetNull)
+
+  @@index([reminderId])
+}

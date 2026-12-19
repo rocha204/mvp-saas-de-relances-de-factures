@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.local
+dist/
+.next/
+coverage/
+packages/db/src/generated/
+*.log
+.DS_Store
+*.tsbuildinfo
+# Sauvegarde du Redis local quand il est lancé depuis ce dossier
+dump.rdb

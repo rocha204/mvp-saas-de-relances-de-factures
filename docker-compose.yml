@@ -1,0 +1,92 @@
+name: relances
+
+x-api-image: &api-image
+  build:
+    context: .
+    target: api
+  image: relances-api:local
+
+x-api-env: &api-env
+  env_file: .env
+  environment:
+    # Surcharge les valeurs « localhost » du .env par les noms de services Docker.
+    DATABASE_URL: postgresql://relances:${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans .env}@postgres:5432/relances
+    REDIS_URL: redis://redis:6379
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: relances
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: relances
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - '127.0.0.1:5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U relances -d relances']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    # BullMQ exige noeviction : Redis ne doit jamais supprimer de jobs pour libérer de la mémoire.
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - redisdata:/data
+    ports:
+      - '127.0.0.1:6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: [*api-image, *api-env]
+    working_dir: /app/packages/db
+    command: ['node_modules/.bin/prisma', 'migrate', 'deploy']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    <<: [*api-image, *api-env]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    <<: [*api-image, *api-env]
+    command: ['node', '--import', 'tsx', 'src/worker.ts']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+    image: relances-web:local
+    environment:
+      API_INTERNAL_URL: http://api:4000
+    ports:
+      # 127.0.0.1 : sur un VPS, seul le reverse proxy HTTPS de l'hôte doit l'atteindre
+      # (Docker contourne les règles du pare-feu ufw pour les ports publiés).
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

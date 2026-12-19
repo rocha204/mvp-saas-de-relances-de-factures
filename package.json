@@ -1,0 +1,20 @@
+{
+  "name": "relances-mvp",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @relances/api --filter @relances/web dev",
+    "dev:worker": "pnpm --filter @relances/api dev:worker",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm --filter @relances/web build",
+    "db:generate": "pnpm --filter @relances/db generate",
+    "db:migrate": "pnpm --filter @relances/db migrate:dev",
+    "db:deploy": "pnpm --filter @relances/db migrate:deploy",
+    "seed": "pnpm --filter @relances/api seed",
+    "plan:now": "pnpm --filter @relances/api plan:now"
+  }
+}

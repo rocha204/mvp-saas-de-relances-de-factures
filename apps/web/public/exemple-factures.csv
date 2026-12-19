@@ -1,0 +1,4 @@
+numero;client;email_client;montant_ttc;date_emission;date_echeance;paye
+F-2026-001;Atelier Dupont;compta@atelier-dupont.example;1 200,00;01/11/2026;01/12/2026;non
+F-2026-002;Boulangerie Martin;contact@boulangerie-martin.example;450,50;15/11/2026;15/12/2026;non
+F-2026-003;Cabinet Leroy;factures@cabinet-leroy.example;2 300,00;20/10/2026;20/11/2026;oui

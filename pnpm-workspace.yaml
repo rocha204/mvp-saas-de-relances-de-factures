@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 10 bloque les scripts d'installation par défaut : on autorise uniquement ceux nécessaires.
+onlyBuiltDependencies:
+  - prisma
+  - '@prisma/engines'
+  - esbuild
+  - sharp
+  - '@tailwindcss/oxide'
+ignoredBuiltDependencies:
+  - msgpackr-extract
