@@ -3,6 +3,7 @@ import { buildApp } from './app';
 import { getConfig } from './config';
 import { createMailer } from './lib/mailer';
 import { closeQueues, makeEnqueueSend } from './lib/queues';
+import { createStripe } from './lib/stripe';
 
 const config = getConfig();
 const app = await buildApp({
@@ -10,6 +11,7 @@ const app = await buildApp({
   config,
   mailer: createMailer(config),
   enqueueSend: makeEnqueueSend(config.REDIS_URL),
+  stripe: createStripe(config),
 });
 
 await app.listen({ host: config.HOST, port: config.PORT });

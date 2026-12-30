@@ -1,3 +1,4 @@
+import type Stripe from 'stripe';
 import type { PrismaClient } from '@relances/db';
 import type { Config } from './config';
 import type { Mailer } from './lib/mailer';
@@ -9,4 +10,6 @@ export interface AppContext {
   config: Config;
   mailer: Mailer;
   enqueueSend: EnqueueSend;
+  /** Null : paiement non configuré. */
+  stripe: Stripe | null;
 }

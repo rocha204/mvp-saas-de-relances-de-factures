@@ -5,7 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import useSWR from 'swr';
 import { api, fetcher } from '@/lib/api';
-import type { Dashboard } from '@/lib/types';
+import type { Billing, Dashboard } from '@/lib/types';
+import { BillingBanner } from './BillingBanner';
 
 const NAV = [
   { href: '/dashboard', label: 'Tableau de bord' },
@@ -15,6 +16,7 @@ const NAV = [
   { href: '/sequences', label: 'Séquences de relance' },
   { href: '/journal', label: "Journal d'envoi" },
   { href: '/settings', label: 'Paramètres' },
+  { href: '/billing', label: 'Abonnement' },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -22,6 +24,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { data: me } = useSWR<{ user: { email: string } }>('/auth/me', fetcher);
   const { data: dashboard } = useSWR<Dashboard>('/dashboard', fetcher, { refreshInterval: 60_000 });
+  const { data: billing } = useSWR<Billing>('/billing', fetcher);
+  const billingEnabled = billing !== undefined && billing.access !== 'DISABLED';
 
   async function logout() {
     await api('/auth/logout', { method: 'POST' });
@@ -39,7 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <p className="text-xs text-slate-500">Factures impayées, relancées pour vous</p>
           </div>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-visible">
-            {NAV.map((item) => {
+            {NAV.filter((item) => item.href !== '/billing' || billingEnabled).map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               const count = item.href === '/approvals' ? dashboard?.pendingApprovalCount : undefined;
               return (
@@ -65,7 +69,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <main className="flex-1 px-4 py-8 md:ml-60 md:px-10">
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-6xl">
+          {billing && pathname !== '/billing' && (
+            <div className="mb-6 empty:hidden">
+              <BillingBanner billing={billing} />
+            </div>
+          )}
+          {children}
+        </div>
       </main>
     </div>
   );

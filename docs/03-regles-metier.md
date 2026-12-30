@@ -1,6 +1,6 @@
 # 3. Règles métier : statut, palier de relance, créneaux d'envoi
 
-Tout est dans `packages/core`, sous forme de fonctions pures (date du jour et données passées en paramètres), couvertes par 88 tests Vitest :
+Tout est dans `packages/core`, sous forme de fonctions pures (date du jour et données passées en paramètres), couvertes par 99 tests Vitest :
 
 ```bash
 pnpm --filter @relances/core test

@@ -3,12 +3,16 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import useSWR from 'swr';
 import { AuthCard } from '@/components/AuthCard';
 import { Alert, Button, Field, Input } from '@/components/ui';
-import { api, errorMessage } from '@/lib/api';
+import { api, errorMessage, fetcher } from '@/lib/api';
+import { formatEuros } from '@/lib/format';
+import type { Offer } from '@/lib/types';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { data: offer } = useSWR<Offer>('/public/offer', fetcher);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -46,6 +50,11 @@ export default function RegisterPage() {
         </>
       }
     >
+      {offer?.billingEnabled && (
+        <p className="mb-4 text-sm text-slate-600">
+          {offer.trialDays} jours d’essai gratuit, sans carte bancaire. Ensuite {formatEuros(offer.priceCents)} TTC par mois, sans engagement.
+        </p>
+      )}
       <form onSubmit={submit} className="space-y-4">
         <Field label="Email">
           <Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />

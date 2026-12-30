@@ -30,14 +30,14 @@ describe.skipIf(!TEST_DB)('parcours complet (API + planification + envoi)', asyn
   const enqueueSend = async (id: string) => {
     enqueued.push(id);
   };
-  const app = await buildApp({ prisma, config, mailer, enqueueSend });
+  const app = await buildApp({ prisma, config, mailer, enqueueSend, stripe: null });
   const email = `integration-${Date.now()}@example.com`;
   let cookie = '';
 
   const today = todayIn(new Date());
   const monday10h = new Date('2026-12-21T09:00:00Z'); // lundi 10 h à Paris
   const sunday12h = new Date('2026-12-20T11:00:00Z');
-  const sender = { prisma, mailer, appUrl: config.APP_URL, fromAddress: config.EMAIL_FROM_ADDRESS };
+  const sender = { prisma, mailer, appUrl: config.APP_URL, fromAddress: config.EMAIL_FROM_ADDRESS, config };
 
   const api = async (method: 'GET' | 'POST' | 'PUT', url: string, payload?: unknown) => {
     const res = await app.inject({ method, url, payload: payload as never, headers: { cookie } });

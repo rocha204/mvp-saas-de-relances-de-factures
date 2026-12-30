@@ -22,7 +22,7 @@ relances-mvp/
 │   │   │   ├── money.ts            # montants « à la française » → centimes
 │   │   │   ├── csv.ts              # lecture et validation du CSV (export @relances/core/csv)
 │   │   │   └── defaults.ts         # séquence et modèles par défaut
-│   │   └── test/                   # 88 tests Vitest
+│   │   └── test/                   # 99 tests Vitest
 │   │
 │   └── db/                     # @relances/db : schéma Prisma, migrations, client
 │       ├── prisma/schema.prisma
@@ -38,7 +38,7 @@ relances-mvp/
     │   │   ├── app.ts              # construction de l'app Fastify (injectable pour les tests)
     │   │   ├── config.ts           # variables d'environnement validées par zod
     │   │   ├── plugins/auth.ts     # session par cookie
-    │   │   ├── routes/             # auth, dashboard, invoices, imports, reminders, steps, settings, logs, public, webhooks
+    │   │   ├── routes/             # auth, dashboard, invoices, imports, reminders, steps, settings, logs, public, webhooks, billing
     │   │   ├── services/           # planner, sender, import, invoices, webhooks, sessions, users, reminder-content
     │   │   ├── lib/                # mailer (Resend / console), queues (BullMQ), crypto, password, errors, logger
     │   │   └── scripts/            # seed.ts, plan-now.ts
@@ -47,7 +47,7 @@ relances-mvp/
     └── web/                    # @relances/web : Next.js 16 (App Router) + Tailwind 4
         ├── proxy.ts                # redirection vers /login sans cookie de session
         ├── app/api/[...path]/route.ts   # relais vers l'API (même origine pour le cookie)
-        ├── app/(app)/              # écrans connectés : dashboard, invoices, import, approvals, sequences, journal, settings
+        ├── app/(app)/              # écrans connectés : dashboard, invoices, import, approvals, sequences, journal, settings, billing
         ├── app/login, register, auth/magic   # authentification
         ├── app/stop/[token]        # page publique « arrêter les relances »
         ├── components/             # AppShell, ui, badges

@@ -17,6 +17,9 @@ const schema = z
     EMAIL_TRANSPORT: z.enum(['console', 'resend']).default('console'),
     RESEND_API_KEY: optionalString,
     RESEND_WEBHOOK_SECRET: optionalString,
+    /** Absente : paiement désactivé, l'application reste entièrement ouverte. */
+    STRIPE_SECRET_KEY: optionalString,
+    STRIPE_WEBHOOK_SECRET: optionalString,
     /** Adresse d'expédition sur un domaine vérifié chez Resend (SPF/DKIM). */
     EMAIL_FROM_ADDRESS: z.email().default('relances@example.com'),
     AUTH_EMAIL_FROM_NAME: z.string().default('Relances'),
@@ -32,6 +35,10 @@ const schema = z
   .superRefine((env, ctx) => {
     if (env.EMAIL_TRANSPORT === 'resend' && !env.RESEND_API_KEY) {
       ctx.addIssue({ code: 'custom', path: ['RESEND_API_KEY'], message: 'obligatoire quand EMAIL_TRANSPORT=resend' });
+    }
+    // Sans webhook, une résiliation ou un impayé ne serait jamais répercuté.
+    if (env.NODE_ENV === 'production' && env.STRIPE_SECRET_KEY && !env.STRIPE_WEBHOOK_SECRET) {
+      ctx.addIssue({ code: 'custom', path: ['STRIPE_WEBHOOK_SECRET'], message: 'obligatoire en production quand STRIPE_SECRET_KEY est définie' });
     }
   });
 

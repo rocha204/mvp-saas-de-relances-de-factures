@@ -11,6 +11,7 @@ import type { PrismaClient } from '@relances/db';
 import { isUniqueViolation } from '../lib/errors';
 import { logger } from '../lib/logger';
 import type { EnqueueSend } from '../lib/queues';
+import { accessFor, type BillingConfig } from './billing';
 import { senderFromSettings } from './reminder-content';
 import { STALE_SENDING_MS } from './sender';
 
@@ -19,12 +20,13 @@ export interface PlanSummary {
   scheduled: number;
   awaitingApproval: number;
   skipped: number;
-  ignoredReason?: 'SENDER_PROFILE_INCOMPLETE';
+  ignoredReason?: 'SENDER_PROFILE_INCOMPLETE' | 'SUBSCRIPTION_INACTIVE';
 }
 
 interface PlannerDeps {
   prisma: PrismaClient;
   enqueueSend: EnqueueSend;
+  config: BillingConfig;
 }
 
 /**
@@ -34,6 +36,9 @@ interface PlannerDeps {
 export async function planRemindersForUser(deps: PlannerDeps, userId: string, now: Date): Promise<PlanSummary> {
   const { prisma } = deps;
   const summary: PlanSummary = { userId, scheduled: 0, awaitingApproval: 0, skipped: 0 };
+
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  if (accessFor(user, deps.config, now) === 'INACTIVE') return { ...summary, ignoredReason: 'SUBSCRIPTION_INACTIVE' };
 
   const settings = await prisma.settings.findUnique({ where: { userId } });
   if (!settings || missingSenderFields(senderFromSettings(settings)).length > 0) {
@@ -120,9 +125,10 @@ export async function planRemindersForUser(deps: PlannerDeps, userId: string, no
  * Remet en file les relances programmées dont le job a pu être perdu (Redis vidé, crash entre
  * l'écriture en base et l'ajout du job). Sans risque de doublon : jobId = id de la relance.
  */
-export async function requeueOrphans(deps: PlannerDeps, now: Date): Promise<number> {
+export async function requeueOrphans(deps: PlannerDeps, now: Date, userId?: string): Promise<number> {
   const orphans = await deps.prisma.reminder.findMany({
     where: {
+      ...(userId && { invoice: { userId } }),
       OR: [
         { status: 'SCHEDULED' },
         { status: 'SENDING', updatedAt: { lte: new Date(now.getTime() - STALE_SENDING_MS) } },

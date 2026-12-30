@@ -2,8 +2,9 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { dbDateToIso, nextSendingTime } from '@relances/core';
 import type { AppContext } from '../context';
-import { conflict, notFound } from '../lib/errors';
+import { conflict, HttpError, notFound } from '../lib/errors';
 import { currentUserId } from '../plugins/auth';
+import { accessFor } from '../services/billing';
 import { planRemindersForUser } from '../services/planner';
 import { renderForReminder } from '../services/reminder-content';
 import { assertKnownVariables } from './steps';
@@ -63,11 +64,14 @@ export async function reminderRoutes(app: FastifyInstance, ctx: AppContext) {
     const userId = currentUserId(request);
     const { id } = idParam.parse(request.params);
     const body = approveBody.parse(request.body ?? {});
-    const reminder = await prisma.reminder.findFirst({ where: { id, invoice: { userId } }, include: { invoice: true, step: true } });
+    const reminder = await prisma.reminder.findFirst({ where: { id, invoice: { userId } }, include: { invoice: { include: { user: true } }, step: true } });
     if (!reminder) throw notFound('Relance introuvable.');
     if (reminder.status !== 'PENDING_APPROVAL') throw conflict("Cette relance n'est plus en attente de validation.", 'NOT_PENDING');
     if (reminder.invoice.paidAt || reminder.invoice.stoppedAt) {
       throw conflict('La facture est payée ou ses relances ont été arrêtées.', 'INVOICE_CLOSED');
+    }
+    if (accessFor(reminder.invoice.user, config, new Date()) === 'INACTIVE') {
+      throw new HttpError(402, 'Votre essai gratuit est terminé. Abonnez-vous pour envoyer cette relance.', 'SUBSCRIPTION_INACTIVE');
     }
     const subject = body.subject ?? reminder.subjectOverride ?? reminder.step.subject;
     const text = body.body ?? reminder.bodyOverride ?? reminder.step.body;

@@ -19,6 +19,15 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  /// Fin de l'essai gratuit, fixée à l'inscription (sans carte bancaire).
+  trialEndsAt           DateTime
+  stripeCustomerId      String?   @unique
+  /// Copie du statut Stripe (active, trialing, past_due, canceled…). Null : jamais abonné.
+  subscriptionStatus    String?
+  subscriptionPeriodEnd DateTime?
+  /// Date de fin si l'abonnement est résilié mais encore en cours.
+  subscriptionCancelAt  DateTime?
+
   settings   Settings?
   sessions   Session[]
   magicLinks MagicLinkToken[]

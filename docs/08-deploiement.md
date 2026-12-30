@@ -16,6 +16,8 @@ Internet ──https──► reverse proxy (Caddy / Render / Railway) ──►
 | `APP_URL` | ✓ | ✓ | | URL publique en **https** (sinon le cookie n'est pas `Secure`) |
 | `EMAIL_TRANSPORT`, `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS` | ✓ | ✓ | | `resend`, la clé, l'adresse du domaine vérifié |
 | `RESEND_WEBHOOK_SECRET` | ✓ | | | secret `whsec_…` du webhook |
+| `STRIPE_SECRET_KEY` | ✓ | ✓ | | clé secrète Stripe, vide pour désactiver le paiement ([10](10-abonnement-stripe.md)) |
+| `STRIPE_WEBHOOK_SECRET` | ✓ | ✓ | | secret `whsec_…` du webhook Stripe |
 | `TRUSTED_PROXY_HOPS` | ✓ | | | `1` (un reverse proxy devant le web) |
 | `NODE_ENV` | ✓ | ✓ | ✓ | `production` |
 | `API_INTERNAL_URL` | | | ✓ | adresse privée de l'API |

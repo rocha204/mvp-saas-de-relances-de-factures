@@ -28,14 +28,15 @@ const plannerWorker = new Worker(
   PLANNER_QUEUE,
   async (job) => {
     if (job.name !== 'plan-all') return null;
-    const result = await planAll({ prisma, enqueueSend }, new Date());
+    const result = await planAll({ prisma, enqueueSend, config }, new Date());
     logger.info(
       {
         users: result.users,
         requeued: result.requeued,
         scheduled: result.summaries.reduce((n, s) => n + s.scheduled, 0),
         awaitingApproval: result.summaries.reduce((n, s) => n + s.awaitingApproval, 0),
-        incompleteProfiles: result.summaries.filter((s) => s.ignoredReason).length,
+        incompleteProfiles: result.summaries.filter((s) => s.ignoredReason === 'SENDER_PROFILE_INCOMPLETE').length,
+        inactiveSubscriptions: result.summaries.filter((s) => s.ignoredReason === 'SUBSCRIPTION_INACTIVE').length,
       },
       'Planification quotidienne terminée',
     );
@@ -50,7 +51,7 @@ const sendWorker = new Worker<SendJobData>(
     const isLastAttempt = job.attemptsMade + 1 >= (job.opts.attempts ?? 1);
     try {
       const result = await sendReminder(
-        { prisma, mailer, appUrl: config.APP_URL, fromAddress: config.EMAIL_FROM_ADDRESS },
+        { prisma, mailer, appUrl: config.APP_URL, fromAddress: config.EMAIL_FROM_ADDRESS, config },
         job.data.reminderId,
         new Date(),
         { isLastAttempt },
@@ -80,7 +81,7 @@ sendWorker.on('failed', (job, err) =>
 );
 plannerWorker.on('failed', (_job, err) => logger.error({ err }, 'Échec de la planification quotidienne'));
 
-const requeued = await requeueOrphans({ prisma, enqueueSend }, new Date());
+const requeued = await requeueOrphans({ prisma, enqueueSend, config }, new Date());
 logger.info({ requeued }, 'Worker démarré');
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
