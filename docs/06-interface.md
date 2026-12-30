@@ -4,6 +4,7 @@ Next.js 16 (App Router), Tailwind CSS 4. Les écrans connectés sont des composa
 
 | Écran | Route | Contenu |
 | --- | --- | --- |
+| Présentation | `/` | Page publique : fonctionnement, séquence par défaut, fonctions, questions fréquentes, liens d'inscription et de connexion. Seule page indexable par les moteurs de recherche. Un utilisateur connecté est redirigé vers `/dashboard`. |
 | Connexion | `/login` | Deux onglets : mot de passe, ou lien par email. Redirection vers la page demandée (`?next=`, chemins internes uniquement). |
 | Inscription | `/register` | Email et mot de passe, puis redirection vers les paramètres. |
 | Lien de connexion | `/auth/magic?token=…` | Bouton « Me connecter » : le jeton n'est consommé qu'au clic, car les antivirus de messagerie ouvrent les liens automatiquement. |

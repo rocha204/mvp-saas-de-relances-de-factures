@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         ],
       },
+      {
+        // Tout sauf la racine (page de présentation) reste hors des moteurs de recherche, y compris les
+        // réponses sans HTML (API, CSV). Les fichiers de rendu et ceux destinés aux robots sont laissés neutres.
+        source: '/((?!_next/|robots\\.txt$|sitemap\\.xml$).+)',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
     ];
   },
 };

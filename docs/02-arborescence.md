@@ -46,6 +46,8 @@ relances-mvp/
     │
     └── web/                    # @relances/web : Next.js 16 (App Router) + Tailwind 4
         ├── proxy.ts                # redirection vers /login sans cookie de session
+        ├── app/page.tsx            # page de présentation publique, seule page indexable
+        ├── app/robots.ts, sitemap.ts   # fichiers pour les moteurs de recherche
         ├── app/api/[...path]/route.ts   # relais vers l'API (même origine pour le cookie)
         ├── app/(app)/              # écrans connectés : dashboard, invoices, import, approvals, sequences, journal, settings
         ├── app/login, register, auth/magic   # authentification

@@ -26,7 +26,7 @@
 - **Pas de suppression de compte** dans l'interface (la base la gère en cascade), ni d'export des données (RGPD).
 - **Lien d'arrêt sans expiration** : il reste valable tant que la facture existe.
 - **Observabilité minimale** : logs JSON (pino), pas de métriques ni d'alertes. Un échec du job quotidien n'est visible que dans les logs.
-- **Tests du front** : vérifiés manuellement avec un parcours Playwright, pas de suite automatisée dans le dépôt.
+- **Tests du front** : vérifiés manuellement avec un parcours Playwright, pas de suite automatisée dans le dépôt, sauf pour les accès publics et l'indexation (`apps/web/test`).
 
 ## Prochaines étapes proposées
 
