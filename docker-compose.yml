@@ -79,6 +79,8 @@ services:
     image: relances-web:local
     environment:
       API_INTERNAL_URL: http://api:4000
+      # Adresse publique, annoncée aux moteurs de recherche (page de présentation, sitemap).
+      APP_URL: ${APP_URL:-http://localhost:3000}
     ports:
       # 127.0.0.1 : sur un VPS, seul le reverse proxy HTTPS de l'hôte doit l'atteindre
       # (Docker contourne les règles du pare-feu ufw pour les ports publiés).

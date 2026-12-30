@@ -9,7 +9,7 @@ SaaS pour TPE et indépendants français : import des factures en CSV, statut de
 | File de tâches | **BullMQ 6** + Redis 7 (planification quotidienne et envois avec réessais) |
 | Emails | **Resend** (API HTTP + webhooks signés), transport « console » en développement |
 | Frontend | **Next.js 16** (App Router), React 19, **Tailwind CSS 4**, SWR |
-| Tests | **Vitest 5** : 88 tests de logique métier, 31 tests côté API dont un parcours complet sur PostgreSQL |
+| Tests | **Vitest 5** : 88 tests de logique métier, 31 tests côté API dont un parcours complet sur PostgreSQL, 11 tests d'accès public et d'indexation côté web |
 
 ## Documentation (dans l'ordre des livrables)
 

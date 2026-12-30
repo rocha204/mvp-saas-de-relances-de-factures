@@ -13,7 +13,7 @@ Internet ──https──► reverse proxy (Caddy / Render / Railway) ──►
 | --- | --- | --- | --- | --- |
 | `DATABASE_URL` | ✓ | ✓ | | URL interne de la base |
 | `REDIS_URL` | ✓ | ✓ | | URL interne de Redis |
-| `APP_URL` | ✓ | ✓ | | URL publique en **https** (sinon le cookie n'est pas `Secure`) |
+| `APP_URL` | ✓ | ✓ | ✓ | URL publique en **https** (sinon le cookie n'est pas `Secure`). Côté web : adresse annoncée à Google |
 | `EMAIL_TRANSPORT`, `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS` | ✓ | ✓ | | `resend`, la clé, l'adresse du domaine vérifié |
 | `RESEND_WEBHOOK_SECRET` | ✓ | | | secret `whsec_…` du webhook |
 | `TRUSTED_PROXY_HOPS` | ✓ | | | `1` (un reverse proxy devant le web) |
@@ -78,6 +78,7 @@ app.monsaas.fr {
 2. Configurez le webhook Resend vers `https://app.monsaas.fr/api/webhooks/resend` (voir [07](07-delivrabilite-email.md)).
 3. Envoyez une relance de test vers votre propre adresse et contrôlez SPF, DKIM et DMARC.
 4. Le lendemain à 8 h 05, cherchez « Planification quotidienne terminée » dans les logs du worker.
+5. Pour apparaître sur Google : ouvrez `https://app.monsaas.fr/robots.txt` et vérifiez que la ligne `Sitemap:` porte le bon domaine, puis ajoutez le site dans [Google Search Console](https://search.google.com/search-console) et envoyez-y `sitemap.xml`. Seule la page d'accueil est indexable, le reste du site est en `noindex`.
 
 ## Ce qui a été vérifié, et ce qui ne l'a pas été
 
