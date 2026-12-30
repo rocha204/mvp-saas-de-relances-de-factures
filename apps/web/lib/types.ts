@@ -183,5 +183,19 @@ export interface PlanSummary {
   scheduled: number;
   awaitingApproval: number;
   skipped: number;
-  ignoredReason?: 'SENDER_PROFILE_INCOMPLETE';
+  ignoredReason?: 'SENDER_PROFILE_INCOMPLETE' | 'SUBSCRIPTION_INACTIVE';
+}
+
+export interface Billing {
+  access: 'DISABLED' | 'SUBSCRIBED' | 'TRIAL' | 'INACTIVE';
+  priceCents: number;
+  trialEndsAt: string;
+  subscription: { status: string; periodEnd: string | null; cancelAt: string | null } | null;
+  testMode: boolean;
+}
+
+export interface Offer {
+  billingEnabled: boolean;
+  priceCents: number;
+  trialDays: number;
 }

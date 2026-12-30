@@ -5,7 +5,7 @@ import { closeQueues, makeEnqueueSend } from '../lib/queues';
 import { planAll } from '../services/planner';
 
 const config = getConfig();
-const result = await planAll({ prisma: getPrisma(), enqueueSend: makeEnqueueSend(config.REDIS_URL) }, new Date());
+const result = await planAll({ prisma: getPrisma(), enqueueSend: makeEnqueueSend(config.REDIS_URL), config }, new Date());
 console.log(JSON.stringify(result, null, 2));
 await closeQueues();
 await disconnectPrisma();

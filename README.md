@@ -8,6 +8,7 @@ SaaS pour TPE et indépendants français : import des factures en CSV, statut de
 | Base de données | PostgreSQL 16, **Prisma 7** (client TypeScript + adaptateur `pg`) |
 | File de tâches | **BullMQ 6** + Redis 7 (planification quotidienne et envois avec réessais) |
 | Emails | **Resend** (API HTTP + webhooks signés), transport « console » en développement |
+| Paiement | **Stripe** (Checkout, portail client, webhooks signés), désactivé sans clé |
 | Frontend | **Next.js 16** (App Router), React 19, **Tailwind CSS 4**, SWR |
 | Tests | **Vitest 5** : 88 tests de logique métier, 31 tests côté API dont un parcours complet sur PostgreSQL |
 
@@ -22,7 +23,7 @@ SaaS pour TPE et indépendants français : import des factures en CSV, statut de
 7. Lancement local : ci-dessous, et [`.env.example`](.env.example)
 8. [Limites connues et prochaines étapes](docs/09-limites-et-suite.md)
 
-Compléments : [délivrabilité (SPF, DKIM, DMARC)](docs/07-delivrabilite-email.md) et [déploiement Render / Railway / VPS](docs/08-deploiement.md).
+Compléments : [abonnement Stripe](docs/10-abonnement-stripe.md), [délivrabilité (SPF, DKIM, DMARC)](docs/07-delivrabilite-email.md) et [déploiement Render / Railway / VPS](docs/08-deploiement.md).
 
 ## Lancement local avec Docker Compose (le plus simple)
 

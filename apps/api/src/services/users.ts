@@ -1,4 +1,4 @@
-import { DEFAULT_LEGAL_NOTICE, DEFAULT_STEPS } from '@relances/core';
+import { DEFAULT_LEGAL_NOTICE, DEFAULT_STEPS, trialEndFrom } from '@relances/core';
 import type { PrismaClient } from '@relances/db';
 
 export function normalizeEmail(email: string): string {
@@ -14,6 +14,7 @@ export async function createUserWithDefaults(
     data: {
       email: input.email,
       passwordHash: input.passwordHash,
+      trialEndsAt: trialEndFrom(new Date()),
       settings: {
         create: { senderName: '', senderEmail: input.email, senderAddress: '', legalNoticeText: DEFAULT_LEGAL_NOTICE },
       },

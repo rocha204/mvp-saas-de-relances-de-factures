@@ -98,6 +98,20 @@ Format `Invoice` :
 
 `GET /settings` et `PUT /settings` avec `{ senderName, senderEmail, senderAddress, senderPhone?, senderSiret? (14 chiffres), paymentInstructions?, legalNoticeText }`. Réponse : `{ settings, missingFields, defaultLegalNotice }`.
 
+## Abonnement
+
+Détails dans [10](10-abonnement-stripe.md). `POST /reminders/:id/approve` renvoie `402 SUBSCRIPTION_INACTIVE` et `POST /reminders/plan` `ignoredReason = "SUBSCRIPTION_INACTIVE"` quand l'essai est terminé sans abonnement.
+
+| Méthode et route | Réponse |
+| --- | --- |
+| `GET /billing` | `{ access: "DISABLED" \| "SUBSCRIBED" \| "TRIAL" \| "INACTIVE", priceCents, trialEndsAt, subscription: { status, periodEnd, cancelAt } \| null, testMode }` |
+| `POST /billing/checkout` | `{ url }` de la page de paiement. `409 ALREADY_SUBSCRIBED`. |
+| `POST /billing/portal` | `{ url }` du portail client. `409 NO_SUBSCRIPTION`. |
+| `POST /billing/refresh` | Relit l'abonnement chez Stripe, même réponse que `GET /billing`. |
+| `GET /public/offer` | Sans connexion : `{ billingEnabled, priceCents, trialDays }`. |
+
+`503 BILLING_DISABLED` si Stripe n'est pas configuré, `502 STRIPE_ERROR` si Stripe renvoie une erreur.
+
 ## Journal d'envoi
 
 | Méthode et route | Paramètres | Réponse |
@@ -117,4 +131,5 @@ L'arrêt ne se fait qu'en `POST` : les antivirus de messagerie ouvrent les liens
 ## Webhooks et santé
 
 - `POST /webhooks/resend` : signature Svix vérifiée sur le corps brut (tolérance de 5 min), dédoublonnage par `svix-id`. Réponses `200 { result: "processed" | "duplicate" | "ignored" | "unknown-message" }`, `400 INVALID_JSON`, `401 INVALID_SIGNATURE`, `503 WEBHOOK_DISABLED` si `RESEND_WEBHOOK_SECRET` est absent.
+- `POST /webhooks/stripe` : signature Stripe vérifiée sur le corps brut. Réponses `200 { result: "processed" | "ignored" | "unknown-customer" }`, `401 INVALID_SIGNATURE`, `503 WEBHOOK_DISABLED`.
 - `GET /health` : `{ ok: true }`.

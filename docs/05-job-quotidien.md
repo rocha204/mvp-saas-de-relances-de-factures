@@ -15,7 +15,7 @@ Planification à la demande : bouton « Calculer les relances maintenant » (`PO
 
 ## Déroulé de la planification d'un compte
 
-1. Coordonnées de l'émetteur incomplètes : le compte est ignoré (`SENDER_PROFILE_INCOMPLETE`), aucune relance n'est créée.
+1. Essai terminé sans abonnement : le compte est ignoré (`SUBSCRIPTION_INACTIVE`). Coordonnées de l'émetteur incomplètes : le compte est ignoré (`SENDER_PROFILE_INCOMPLETE`), aucune relance n'est créée.
 2. Chargement des factures impayées, non arrêtées et échues, avec leurs relances.
 3. Pour chacune, `planNextReminder` (voir [03](03-regles-metier.md)). En cas de création, dans une transaction : lignes `SKIPPED` pour les paliers sautés, puis la relance en `PENDING_APPROVAL` ou `SCHEDULED`.
 4. Relance `SCHEDULED` : mise en file avec un délai jusqu'au prochain créneau autorisé.
@@ -28,6 +28,7 @@ Idempotence : relancer la planification le même jour ne crée rien de plus. Une
 lecture de la relance
 ├─ absente, ou statut autre que SCHEDULED / SENDING ────────► NOT_SENDABLE (rien à faire)
 ├─ facture payée ou arrêtée ────────────────────────────────► CANCELLED
+├─ essai terminé sans abonnement ───────────────────────────► SUBSCRIPTION_INACTIVE (reste SCHEDULED)
 ├─ hors créneau (20 h–8 h, dimanche) ───────────────────────► report au prochain créneau
 ├─ SENDING depuis moins de 10 min (un autre worker envoie) ─► report à la fin de ces 10 min
 ├─ coordonnées de l'émetteur incomplètes ───────────────────► FAILED (définitif)

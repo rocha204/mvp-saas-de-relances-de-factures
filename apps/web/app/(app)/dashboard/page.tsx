@@ -32,7 +32,9 @@ export default function DashboardPage() {
     setPlanMessage(null);
     try {
       const { summary } = await api<{ summary: PlanSummary }>('/reminders/plan', { method: 'POST' });
-      if (summary.ignoredReason) {
+      if (summary.ignoredReason === 'SUBSCRIPTION_INACTIVE') {
+        setPlanMessage({ tone: 'amber', text: 'Aucune relance calculée : votre essai ou votre abonnement est terminé.' });
+      } else if (summary.ignoredReason) {
         setPlanMessage({ tone: 'amber', text: "Complétez d'abord vos coordonnées dans les paramètres : elles figurent obligatoirement dans chaque relance." });
       } else {
         setPlanMessage({

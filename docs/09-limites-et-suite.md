@@ -30,13 +30,12 @@
 
 ## Prochaines étapes proposées
 
-1. **Abonnement Stripe** (Checkout + portail client, webhooks `customer.subscription.*`), avec un blocage des envois si l'abonnement est inactif.
-2. **Indicateur « client particulier »** et texte légal adapté (B2C).
-3. **Jours fériés français** dans `sending-window.ts` (calcul de Pâques inclus).
-4. **Notification de l'utilisateur** par email quotidien : relances à valider, arrêts demandés par des clients, rejets.
-5. **Intégrations comptables** (Pennylane, Axonaut, Sellsy, Tiime) pour remplacer l'import CSV et marquer automatiquement les factures payées.
-6. **Paiement en ligne dans l'email** (lien Stripe Payment Link ou GoCardless), pour mesurer le taux de recouvrement directement.
-7. **Domaine d'envoi personnalisé** par utilisateur (vérification DNS via l'API Resend), pour envoyer depuis `factures@son-entreprise.fr`.
-8. **Multi-utilisateurs** : organisation, rôles, journal d'audit des validations.
-9. **Statistiques** : délai moyen de paiement, taux de paiement par palier, meilleurs et pires payeurs.
-10. **Industrialisation** : CI (typecheck, tests, intégration sur PostgreSQL), bundle de l'API, Sentry, métriques BullMQ (Bull Board), sauvegardes automatisées testées.
+1. **Indicateur « client particulier »** et texte légal adapté (B2C).
+2. **Jours fériés français** dans `sending-window.ts` (calcul de Pâques inclus).
+3. **Notification de l'utilisateur** par email quotidien : relances à valider, arrêts demandés par des clients, rejets.
+4. **Intégrations comptables** (Pennylane, Axonaut, Sellsy, Tiime) pour remplacer l'import CSV et marquer automatiquement les factures payées.
+5. **Paiement en ligne dans l'email** (lien Stripe Payment Link ou GoCardless), pour mesurer le taux de recouvrement directement.
+6. **Domaine d'envoi personnalisé** par utilisateur (vérification DNS via l'API Resend), pour envoyer depuis `factures@son-entreprise.fr`.
+7. **Multi-utilisateurs** : organisation, rôles, journal d'audit des validations.
+8. **Statistiques** : délai moyen de paiement, taux de paiement par palier, meilleurs et pires payeurs.
+9. **Industrialisation** : CI (typecheck, tests, intégration sur PostgreSQL), bundle de l'API, Sentry, métriques BullMQ (Bull Board), sauvegardes automatisées testées.

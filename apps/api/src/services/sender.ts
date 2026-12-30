@@ -1,6 +1,7 @@
 import { isWithinSendingWindow, missingSenderFields, nextSendingTime } from '@relances/core';
 import type { PrismaClient } from '@relances/db';
 import { formatFrom, MailerError, type Mailer } from '../lib/mailer';
+import { accessFor, type BillingConfig } from './billing';
 import { oneClickStopUrl, renderForReminder, senderFromSettings } from './reminder-content';
 
 /** Au-delà de ce délai, une relance « en cours d'envoi » est considérée comme abandonnée (crash). */
@@ -8,7 +9,7 @@ export const STALE_SENDING_MS = 10 * 60_000;
 
 export type SendOutcome =
   | { outcome: 'SENT'; providerMessageId: string }
-  | { outcome: 'CANCELLED' | 'NOT_SENDABLE' }
+  | { outcome: 'CANCELLED' | 'NOT_SENDABLE' | 'SUBSCRIPTION_INACTIVE' }
   | { outcome: 'DEFERRED'; retryAt: Date; reason: 'OUTSIDE_WINDOW' | 'IN_PROGRESS_ELSEWHERE' };
 
 /** Échec temporaire : le job doit être réessayé. */
@@ -21,6 +22,7 @@ interface SenderDeps {
   mailer: Mailer;
   appUrl: string;
   fromAddress: string;
+  config: BillingConfig;
 }
 
 export async function sendReminder(
@@ -46,6 +48,10 @@ export async function sendReminder(
     });
     return { outcome: 'CANCELLED' };
   }
+
+  // Essai terminé sans abonnement : la relance reste programmée et sera remise en file à la reprise
+  // de l'abonnement (syncCustomer) ou par la planification quotidienne.
+  if (accessFor(invoice.user, deps.config, now) === 'INACTIVE') return { outcome: 'SUBSCRIPTION_INACTIVE' };
 
   // Vérifié au moment de l'envoi, pas seulement à la planification : un réessai peut tomber après 20 h.
   if (!isWithinSendingWindow(now)) {

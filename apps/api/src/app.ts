@@ -2,12 +2,14 @@ import Fastify, { type FastifyError } from 'fastify';
 import cookie from '@fastify/cookie';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
+import Stripe from 'stripe';
 import { z, ZodError } from 'zod';
 import type { AppContext } from './context';
 import { HttpError } from './lib/errors';
 import { logger } from './lib/logger';
 import { authPlugin } from './plugins/auth';
 import { authRoutes } from './routes/auth';
+import { billingRoutes, publicBillingRoutes } from './routes/billing';
 import { dashboardRoutes } from './routes/dashboard';
 import { importRoutes } from './routes/imports';
 import { invoiceRoutes } from './routes/invoices';
@@ -42,6 +44,12 @@ export async function buildApp(ctx: AppContext) {
     if (error instanceof HttpError) {
       return reply.status(error.statusCode).send({ error: error.code, message: error.message });
     }
+    // Avant le cas général : ces erreurs portent le code HTTP de Stripe. Une clé invalide (401) serait
+    // prise par le navigateur pour une session expirée.
+    if (error instanceof Stripe.errors.StripeError) {
+      request.log.error({ err: error }, 'Erreur Stripe');
+      return reply.status(502).send({ error: 'STRIPE_ERROR', message: 'Le service de paiement ne répond pas correctement, réessayez plus tard.' });
+    }
     const statusCode = 'statusCode' in error && typeof error.statusCode === 'number' ? error.statusCode : 500;
     if (statusCode < 500) {
       return reply.status(statusCode).send({ error: 'code' in error ? error.code : 'ERROR', message: error.message });
@@ -55,6 +63,7 @@ export async function buildApp(ctx: AppContext) {
       api.get('/health', async () => ({ ok: true }));
       await api.register(async (scope) => authRoutes(scope, ctx));
       await api.register(async (scope) => publicRoutes(scope, ctx));
+      await api.register(async (scope) => publicBillingRoutes(scope, ctx));
       await api.register(async (scope) => webhookRoutes(scope, ctx));
       await api.register(async (scope) => {
         scope.addHook('preHandler', scope.requireUser);
@@ -65,6 +74,7 @@ export async function buildApp(ctx: AppContext) {
         await stepRoutes(scope, ctx);
         await settingsRoutes(scope, ctx);
         await logRoutes(scope, ctx);
+        await billingRoutes(scope, ctx);
       });
     },
     { prefix: '/api' },

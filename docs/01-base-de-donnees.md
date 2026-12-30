@@ -19,7 +19,7 @@ User ─┬─ 1:1 ─ Settings          (coordonnées de l'émetteur, texte des
 
 | Modèle | Rôle | Clés et contraintes notables |
 | --- | --- | --- |
-| `User` | Compte (un seul utilisateur par compte dans ce MVP). | `email` unique, en minuscules. `passwordHash` (argon2id) nullable pour un usage « magic link » seul. |
+| `User` | Compte (un seul utilisateur par compte dans ce MVP). | `email` unique, en minuscules. `passwordHash` (argon2id) nullable pour un usage « magic link » seul. `trialEndsAt` : fin de l'essai. `stripeCustomerId` (unique) et `subscription*` : copie de l'état Stripe. |
 | `Session` | Session de connexion. Le cookie `sid` contient un jeton aléatoire ; seule son empreinte SHA-256 est stockée. | `tokenHash` unique, `expiresAt`. Suppression en cascade avec l'utilisateur. |
 | `MagicLinkToken` | Lien de connexion envoyé par email. | `tokenHash` unique, `expiresAt` (15 min), `usedAt` (usage unique). |
 | `Settings` | Coordonnées de l'émetteur reprises dans chaque email, instructions de paiement, texte des pénalités. | Clé primaire = `userId` (relation 1:1). |

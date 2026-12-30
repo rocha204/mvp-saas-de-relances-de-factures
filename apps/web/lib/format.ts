@@ -15,6 +15,18 @@ export function formatDateTime(value: string | null | undefined): string {
   return value ? dateTime.format(new Date(value)) : '—';
 }
 
+const longDate = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' });
+
+/** Jour d'un instant ISO, à l'heure de Paris : « 13 janvier 2027 ». */
+export function formatInstantDate(value: string | null): string {
+  return value ? longDate.format(new Date(value)) : '—';
+}
+
+export function daysLeft(until: string): string {
+  const days = Math.ceil((new Date(until).getTime() - Date.now()) / 86_400_000);
+  return days > 1 ? `${days} jours restants` : 'dernier jour';
+}
+
 export const REMINDER_STATUS_LABELS: Record<ReminderStatus, string> = {
   PENDING_APPROVAL: 'À valider',
   SCHEDULED: 'Programmée',

@@ -15,6 +15,7 @@ Next.js 16 (App Router), Tailwind CSS 4. Les écrans connectés sont des composa
 | Séquences | `/sequences` | Édition de chaque palier (délai J+N, objet, message, actif), aperçu de l'email complet, ajout d'un palier, liste des variables. |
 | Journal d'envoi | `/journal` | Date, destinataire, facture, palier, statut, tentatives, erreurs, événements de délivrance. Un clic affiche le contenu exact envoyé. Filtre par statut et recherche. |
 | Paramètres | `/settings` | Coordonnées de l'émetteur (obligatoires), instructions de paiement, texte des pénalités (bouton pour rétablir le texte par défaut). |
+| Abonnement | `/billing` | État de l'essai ou de l'abonnement, bouton vers le paiement ou le portail Stripe. Un bandeau rappelle sur les autres écrans la fin de l'essai, un impayé ou un accès inactif. Masqué si Stripe n'est pas configuré. |
 | Arrêt des relances | `/stop/[token]` | Page publique pour le client relancé : motif (déjà réglée, contestée, autre) et message facultatif. |
 
 Le fichier `apps/web/proxy.ts` (nouveau nom de `middleware.ts` depuis Next.js 16) redirige vers `/login` toute page protégée demandée sans cookie de session. La validité de la session est vérifiée par l'API ; en cas de `401`, le client redirige vers la connexion.
